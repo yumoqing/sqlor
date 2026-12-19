@@ -1,15 +1,25 @@
 oracle_ddl_tmpl = """{% macro typeStr(type,len,dec) %}
-{%- if type=='str' -%}
-VARCHAR2({{len}})
+{%- if type in ['str', 'varchar'] -%}
+VARCHAR2({{ len if (len is defined and len is not none and len != '') else 255 }})
 {%- elif type=='char' -%}
-CHAR({{len}})
-{%- elif type=='long' or type=='int' or type=='short' -%}
+CHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
+{%- elif type in ['long', 'int', 'short'] -%}
 NUMBER
-{%- elif type=='float' or type=='double' or type=='ddouble' -%}
+{%- elif type=='bigint' -%}
+NUMBER(19)
+{%- elif type=='tinyint' -%}
+NUMBER(3)
+{%- elif type=='decimal' -%}
+NUMBER
+{%- elif type in ['float', 'double', 'ddouble'] -%}
+{%- if (len is defined and len is not none and len != '') and (dec is defined and dec is not none and dec != '') -%}
 NUMBER({{len}},{{dec}})
+{%- else -%}
+NUMBER
+{%- endif -%}
 {%- elif type=='date' or type=='time' -%}
 DATE
-{%- elif type=='timestamp' -%}
+{%- elif type in ['datetime', 'timestamp'] -%}
 TIMESTAMP
 {%- elif type=='text' -%}
 CLOB
@@ -17,7 +27,7 @@ CLOB
 BLOB
 {%- else -%}
 {{type}}
-{%- endif %}
+{%- endif -%}
 {%- endmacro %}
 {% macro nullStr(nullable) %}
 {%- if nullable=='no' -%}
@@ -38,7 +48,7 @@ CREATE TABLE {{summary[0].name}}
 {% endif %}
 );
 {% for v in indexes %}
-CREATE {% if v.idxtype=='unique' %}UNIQUE{% endif %} INDEX {{summary[0].name}}_{{v.name}} ON {{summary[0].name}}({{",".join(v.idxfields)}});
+CREATE {% if v.idxtype=='unique' %}UNIQUE{% endif %} INDEX {{summary[0].name}}_{{v.name}} ON {{summary[0].name}}({{\",\".join(v.idxfields)}});
 {%- endfor -%}
 COMMENT ON TABLE {{summary[0].name}} IS '{{summary[0].title}}';
 {% for field in fields %}

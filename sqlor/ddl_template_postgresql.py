@@ -1,21 +1,35 @@
 postgresql_ddl_tmpl = """{% macro typeStr(type,len,dec) %}
-{%- if type=='str' -%}
-VARCHAR({{len}})
+{%- if type in ['str', 'varchar'] -%}
+VARCHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
 {%- elif type=='char' -%}
-CHAR({{len}})
-{%- elif type=='long' or type=='int' or type=='short' -%}
+CHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
+{%- elif type in ['long', 'int', 'short'] -%}
 NUMERIC(30,0)
-{%- elif type=='float' or type=='double' or type=='ddouble' -%}
+{%- elif type=='bigint' -%}
+BIGINT
+{%- elif type=='tinyint' -%}
+SMALLINT
+{%- elif type=='decimal' -%}
+NUMERIC
+{%- elif type in ['float', 'double', 'ddouble'] -%}
+{%- if (len is defined and len is not none and len != '') and (dec is defined and dec is not none and dec != '') -%}
 NUMERIC({{len}},{{dec}})
+{%- else -%}
+NUMERIC
+{%- endif -%}
 {%- elif type=='date' -%}
 DATE
 {%- elif type=='time' -%}
 TIME
-{%- elif type=='timestamp' -%}
+{%- elif type in ['datetime', 'timestamp'] -%}
 TIMESTAMP
+{%- elif type=='text' -%}
+TEXT
+{%- elif type=='bin' -%}
+BYTEA
 {%- else -%}
 {{type}}
-{%- endif %}
+{%- endif -%}
 {%- endmacro %}
 {% macro nullStr(nullable) %}
 {%- if nullable=='no' -%}
@@ -36,7 +50,7 @@ CREATE TABLE {{summary[0].name}}
 {% endif %}
 );
 {% for v in indexes %}
-CREATE {% if v.idxtype=='unique' %}UNIQUE{% endif %} INDEX {{summary[0].name}}_{{v.name}} ON {{summary[0].name}}({{",".join(v.idxfields)}});
+CREATE {% if v.idxtype=='unique' %}UNIQUE{% endif %} INDEX {{summary[0].name}}_{{v.name}} ON {{summary[0].name}}({{\",\".join(v.idxfields)}});
 {%- endfor -%}
 COMMENT ON TABLE {{summary[0].name}} IS '{{summary[0].title}}';
 {% for field in fields %}

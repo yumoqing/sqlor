@@ -1,6 +1,6 @@
 duckdb_ddl_tmpl = """{% macro typeStr(type,len,dec) %}
-{%- if type in ['str', 'char'] -%}
-VARCHAR({{len}})
+{%- if type in ['str', 'varchar', 'char'] -%}
+VARCHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
 {%- elif type in ['short', 'int'] -%}
 INTEGER
 {%- elif type == 'long' -%}

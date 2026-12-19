@@ -1,14 +1,18 @@
 mysql_ddl_tmpl = """{% macro typeStr(type,len,dec) %}
-{%- if type=='str' -%}
-VARCHAR({{len}})
+{%- if type in ['str', 'varchar'] -%}
+VARCHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
 {%- elif type=='char' -%}
-CHAR({{len}})
-{%- elif type=='long' or type=='int' or type=='short' -%}
-int
-{%- elif type=='long' -%}
+CHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
+{%- elif type in ['long', 'bigint'] -%}
 bigint
-{%- elif type=='float' or type=='double' or type=='ddouble' -%}
+{%- elif type in ['int', 'short'] -%}
+int
+{%- elif type in ['float', 'double', 'ddouble'] -%}
+{%- if (len is defined and len is not none and len != '') and (dec is defined and dec is not none and dec != '') -%}
 double({{len}},{{dec}})
+{%- else -%}
+double
+{%- endif -%}
 {%- elif type=='date' -%}
 date
 {%- elif type=='time' -%}

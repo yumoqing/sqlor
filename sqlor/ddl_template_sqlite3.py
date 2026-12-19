@@ -1,5 +1,5 @@
 sqlite3_ddl_tmpl = """{% macro typeStr(type,len,dec) %}
-{%- if type in ['str', 'char', 'date', 'time', 'datetime', 'timestamp'] -%}
+{%- if type in ['str', 'varchar', 'char', 'date', 'time', 'datetime', 'timestamp'] -%}
 TEXT
 {%- elif type in ['long', 'int', 'short', 'longlong' ] -%}
 int

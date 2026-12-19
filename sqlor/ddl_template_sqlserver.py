@@ -1,13 +1,17 @@
 sqlserver_ddl_tmpl = """{% macro typeStr(type,len,dec) %}
-{%- if type=='str' -%}
-NVARCHAR({{len}})
+{%- if type in ['str', 'varchar'] -%}
+NVARCHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
 {%- elif type=='char' -%}
-CHAR({{len}})
+CHAR({{ len if (len is defined and len is not none and len != '') else 255 }})
 {%- elif type=='long' or type=='int' or type=='short' -%}
 NUMERIC
 {%- elif type=='float' or type=='double' or type=='ddouble' -%}
+{%- if (len is defined and len is not none and len != '') and (dec is defined and dec is not none and dec != '') -%}
 numeric({{len}},{{dec}})
-{%- elif type=='date' or type=='time' -%}
+{%- else -%}
+numeric
+{%- endif -%}
+{%- elif type in ['date', 'time', 'datetime'] -%}
 DATE
 {%- elif type=='timestamp' -%}
 TIMESTAMP

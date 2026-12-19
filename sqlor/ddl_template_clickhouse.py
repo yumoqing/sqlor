@@ -1,5 +1,5 @@
 clickhouse_ddl_tmpl = """{% macro typeStr(type,len,dec) %}
-{%- if type in ['str', 'char', 'text'] -%}
+{%- if type in ['str', 'varchar', 'char', 'text'] -%}
 String
 {%- elif type in ['short', 'int'] -%}
 Int32
